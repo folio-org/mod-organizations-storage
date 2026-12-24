@@ -18,6 +18,8 @@ import io.vertx.core.json.JsonObject;
 
 class AuditEventProducerTest {
 
+  private static final String EVENT_ID = UUID.randomUUID().toString();
+
   private final AuditEventProducer producer = new AuditEventProducer(null);
 
   @Test
@@ -25,7 +27,7 @@ class AuditEventProducerTest {
     var original = organization("Vendor Old", Organization.Status.ACTIVE);
     var updated = organization("Vendor New", Organization.Status.INACTIVE);
 
-    OrganizationAuditEvent event = producer.getAuditEvent(updated, original, OrganizationAuditEvent.Action.EDIT);
+    OrganizationAuditEvent event = producer.getAuditEvent(EVENT_ID, updated, original, OrganizationAuditEvent.Action.EDIT);
 
     assertEquals(OrganizationAuditEvent.Action.EDIT, event.getAction());
     assertNotNull(event.getOrganizationSnapshot());
@@ -39,7 +41,7 @@ class AuditEventProducerTest {
 
   @Test
   void organizationCreateEventOmitsOriginalSnapshot() {
-    OrganizationAuditEvent event = producer.getAuditEvent(organization("Vendor", Organization.Status.ACTIVE), null, OrganizationAuditEvent.Action.CREATE);
+    OrganizationAuditEvent event = producer.getAuditEvent(EVENT_ID, organization("Vendor", Organization.Status.ACTIVE), null, OrganizationAuditEvent.Action.CREATE);
 
     assertEquals(OrganizationAuditEvent.Action.CREATE, event.getAction());
     assertNotNull(event.getOrganizationSnapshot());
@@ -51,7 +53,7 @@ class AuditEventProducerTest {
     var original = organization("Vendor Old", Organization.Status.ACTIVE);
     var updated = organization("Vendor New", Organization.Status.INACTIVE);
 
-    OrganizationAuditEvent event = producer.getAuditEvent(updated, original, OrganizationAuditEvent.Action.EDIT);
+    OrganizationAuditEvent event = producer.getAuditEvent(EVENT_ID, updated, original, OrganizationAuditEvent.Action.EDIT);
 
     assertEquals(updated.getMetadata(), event.getOrganizationSnapshot().getMetadata());
     assertEquals(original.getMetadata(), event.getOriginalOrganizationSnapshot().getMetadata());
@@ -75,7 +77,7 @@ class AuditEventProducerTest {
         .withUpdatedDate(editDate)
         .withUpdatedByUserId(editorId));
 
-    var event = new JsonObject(Json.encode(producer.getAuditEvent(updated, original, OrganizationAuditEvent.Action.EDIT)));
+    var event = new JsonObject(Json.encode(producer.getAuditEvent(EVENT_ID, updated, original, OrganizationAuditEvent.Action.EDIT)));
 
     JsonObject postMetadata = event.getJsonObject("organizationSnapshot").getJsonObject("metadata");
     JsonObject preMetadata = event.getJsonObject("originalOrganizationSnapshot").getJsonObject("metadata");
@@ -97,7 +99,7 @@ class AuditEventProducerTest {
     var createdByUserId = UUID.randomUUID().toString();
     updated.getMetadata().withCreatedDate(createdDate).withCreatedByUserId(createdByUserId);
 
-    OrganizationAuditEvent event = producer.getAuditEvent(updated, original, OrganizationAuditEvent.Action.EDIT);
+    OrganizationAuditEvent event = producer.getAuditEvent(EVENT_ID, updated, original, OrganizationAuditEvent.Action.EDIT);
 
     assertEquals(createdDate, event.getOrganizationSnapshot().getMetadata().getCreatedDate());
     assertEquals(createdByUserId, event.getOrganizationSnapshot().getMetadata().getCreatedByUserId());
@@ -109,12 +111,12 @@ class AuditEventProducerTest {
     var expectedUserId = org.getMetadata().getUpdatedByUserId();
     var expectedActionDate = org.getMetadata().getUpdatedDate();
 
-    OrganizationAuditEvent event = producer.getAuditEvent(org, null, OrganizationAuditEvent.Action.CREATE);
+    OrganizationAuditEvent event = producer.getAuditEvent(EVENT_ID, org, null, OrganizationAuditEvent.Action.CREATE);
 
     assertEquals(org.getId(), event.getOrganizationId());
     assertEquals(expectedUserId, event.getUserId());
     assertEquals(expectedActionDate, event.getActionDate());
-    assertNotNull(event.getId());
+    assertEquals(EVENT_ID, event.getId());
     assertNotNull(event.getEventDate());
   }
 
