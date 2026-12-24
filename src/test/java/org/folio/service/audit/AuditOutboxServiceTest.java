@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import io.vertx.core.Future;
 import io.vertx.core.json.Json;
 
-class AuditOutboxServiceTest {
+public class AuditOutboxServiceTest {
 
   private final AuditOutboxService service = new AuditOutboxService(null, null);
 

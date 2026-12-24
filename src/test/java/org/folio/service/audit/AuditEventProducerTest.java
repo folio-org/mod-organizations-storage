@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
 
-class AuditEventProducerTest {
+public class AuditEventProducerTest {
 
   private static final String EVENT_ID = UUID.randomUUID().toString();
 
