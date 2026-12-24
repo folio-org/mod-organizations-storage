@@ -4,14 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.folio.rest.jaxrs.model.Organization;
+import org.folio.rest.jaxrs.model.OrganizationAuditEvent;
+import org.folio.rest.jaxrs.model.OutboxEventLog;
+import org.folio.rest.jaxrs.model.OutboxEventLog.EntityType;
 import org.junit.jupiter.api.Test;
 
+import io.vertx.core.Future;
 import io.vertx.core.json.Json;
 
-class AuditOutboxServiceTest {
+public class AuditOutboxServiceTest {
 
   private final AuditOutboxService service = new AuditOutboxService(null, null);
 
@@ -50,6 +57,30 @@ class AuditOutboxServiceTest {
     assertNotNull(result.getEntity());
     assertEquals("Legacy Vendor", result.getEntity().getName());
     assertNull(result.getOriginalEntity());
+  }
+
+  @Test
+  void sendsEventWithIdOfItsOutboxLogOnEveryAttempt() {
+    var sentEventIds = new ArrayList<String>();
+    var producer = new AuditEventProducer(null) {
+      @Override
+      public Future<Void> sendOrganizationEvent(String eventId, Organization organization, Organization originalOrganization,
+                                                OrganizationAuditEvent.Action eventAction, Map<String, String> okapiHeaders) {
+        sentEventIds.add(eventId);
+        return Future.succeededFuture();
+      }
+    };
+    var outboxService = new AuditOutboxService(null, producer);
+    var eventLog = new OutboxEventLog()
+      .withEventId(UUID.randomUUID().toString())
+      .withEntityType(EntityType.ORGANIZATION)
+      .withAction(OrganizationAuditEvent.Action.EDIT.value())
+      .withPayload(Json.encode(AuditEntityWrapper.of(organization("Vendor New"), organization("Vendor Old"))));
+
+    outboxService.sendEventLogsToKafka(List.of(eventLog), Map.of());
+    outboxService.sendEventLogsToKafka(List.of(eventLog), Map.of());
+
+    assertEquals(List.of(eventLog.getEventId(), eventLog.getEventId()), sentEventIds);
   }
 
   private Organization organization(String name) {
