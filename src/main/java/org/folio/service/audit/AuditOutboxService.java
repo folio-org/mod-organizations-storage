@@ -57,13 +57,13 @@ public class AuditOutboxService {
         .onFailure(ex -> log.error("Failed to process outbox event logs", ex)));
   }
 
-  private List<Future<Void>> sendEventLogsToKafka(List<OutboxEventLog> eventLogs, Map<String, String> okapiHeaders) {
+  List<Future<Void>> sendEventLogsToKafka(List<OutboxEventLog> eventLogs, Map<String, String> okapiHeaders) {
     return eventLogs.stream().map(eventLog ->
       switch (eventLog.getEntityType()) {
         case ORGANIZATION -> {
           var wrapper = decodePayload(eventLog.getPayload(), Organization.class);
           var action = OrganizationAuditEvent.Action.fromValue(eventLog.getAction());
-          yield producer.sendOrganizationEvent(wrapper.getEntity(), wrapper.getOriginalEntity(), action, okapiHeaders);
+          yield producer.sendOrganizationEvent(eventLog.getEventId(), wrapper.getEntity(), wrapper.getOriginalEntity(), action, okapiHeaders);
         }
       }).toList();
   }

@@ -8,7 +8,7 @@ import org.folio.CopilotGenerated;
 import org.junit.jupiter.api.Test;
 
 @CopilotGenerated(model = "Claude Sonnet 4.5")
-class EnvUtilsTest {
+public class EnvUtilsTest {
 
   @Test
   void testGetEnvVarReturnsDefaultWhenKeyDoesNotExist() {

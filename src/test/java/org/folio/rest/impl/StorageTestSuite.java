@@ -22,7 +22,10 @@ import org.folio.rest.jaxrs.model.TenantJob;
 import org.folio.rest.persist.PostgresClient;
 import org.folio.rest.tools.client.test.HttpClientMock2;
 import org.folio.rest.tools.utils.NetworkUtils;
+import org.folio.service.audit.AuditEventProducerTest;
+import org.folio.service.audit.AuditOutboxServiceTest;
 import org.folio.spring.SpringContextUtil;
+import org.folio.util.EnvUtilsTest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
@@ -163,5 +166,17 @@ public class StorageTestSuite {
 
   @Nested
   class BankingInformationTestNested extends BankingInformationTest {
+  }
+
+  @Nested
+  class AuditEventProducerTestNested extends AuditEventProducerTest {
+  }
+
+  @Nested
+  class AuditOutboxServiceTestNested extends AuditOutboxServiceTest {
+  }
+
+  @Nested
+  class EnvUtilsTestNested extends EnvUtilsTest {
   }
 }
